@@ -1,0 +1,215 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - FaceAuth{% endblock %}
+
+{% block extra_css %}
+<style>
+    .chart-container {
+        height: 300px;
+        position: relative;
+    }
+    .quick-action-card {
+        transition: transform 0.3s ease;
+    }
+    .quick-action-card:hover {
+        transform: translateY(-5px);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row mb-4 align-items-center">
+    <div class="col-md-6">
+        <h2 class="section-title">Dashboard Overview</h2>
+        <p class="text-secondary">Welcome back! Here's what's happening today.</p>
+    </div>
+    <div class="col-md-6 text-md-end">
+        <a href="{% url 'mark_attendance' %}" class="btn btn-primary">
+            <i class="bi bi-camera-video me-2"></i> Mark Attendance
+        </a>
+    </div>
+</div>
+
+<div class="row mb-5 g-4">
+    <div class="col-md-3">
+        <div class="glass-card stat-card blue">
+            <div class="stat-icon"><i class="bi bi-people-fill"></i></div>
+            <div class="stat-content">
+                <span class="stat-label">Total Students</span>
+                <h3 class="stat-value">{{ total_students }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="glass-card stat-card green">
+            <div class="stat-icon"><i class="bi bi-patch-check-fill"></i></div>
+            <div class="stat-content">
+                <span class="stat-label">Present Today</span>
+                <h3 class="stat-value">{{ present_today }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="glass-card stat-card yellow">
+            <div class="stat-icon"><i class="bi bi-hourglass-split"></i></div>
+            <div class="stat-content">
+                <span class="stat-label">Late Today</span>
+                <h3 class="stat-value">{{ late_today }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="glass-card stat-card red">
+            <div class="stat-icon"><i class="bi bi-person-x-fill"></i></div>
+            <div class="stat-content">
+                <span class="stat-label">Absent Today</span>
+                <h3 class="stat-value">{{ absent_today }}</h3>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-5">
+    <div class="col-lg-8">
+        <div class="glass-card p-4">
+            <h4 class="mb-4">Attendance Trend (Last 7 Days)</h4>
+            <div class="chart-container">
+                <canvas id="attendanceChart"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="glass-card p-4 h-100">
+            <h4 class="mb-4">Quick Actions</h4>
+            <div class="row g-3">
+                <div class="col-6">
+                    <a href="{% url 'register_student' %}" class="text-decoration-none">
+                        <div class="quick-action-card p-3 text-center bg-white bg-opacity-5 rounded-4 border border-white border-opacity-10 h-100">
+                            <i class="bi bi-person-plus text-info fs-3 d-block mb-2"></i>
+                            <span class="text-white small fw-bold d-block">Add Student</span>
+                            <span class="text-secondary" style="font-size: 0.75rem;">Register a new face</span>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-6">
+                    <a href="{% url 'student_list' %}" class="text-decoration-none">
+                        <div class="quick-action-card p-3 text-center bg-white bg-opacity-5 rounded-4 border border-white border-opacity-10 h-100">
+                            <i class="bi bi-people text-warning fs-3 d-block mb-2"></i>
+                            <span class="text-white small fw-bold d-block">View All</span>
+                            <span class="text-secondary" style="font-size: 0.75rem;">Student directory</span>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-6">
+                    <a href="{% url 'calendar' %}" class="text-decoration-none">
+                        <div class="quick-action-card p-3 text-center bg-white bg-opacity-5 rounded-4 border border-white border-opacity-10 h-100">
+                            <i class="bi bi-calendar3 text-success fs-3 d-block mb-2"></i>
+                            <span class="text-white small fw-bold d-block">Calendar</span>
+                            <span class="text-secondary" style="font-size: 0.75rem;">Monthly overview</span>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-6">
+                    <a href="{% url 'export_report' %}?format=pdf" class="text-decoration-none">
+                        <div class="quick-action-card p-3 text-center bg-white bg-opacity-5 rounded-4 border border-white border-opacity-10 h-100">
+                            <i class="bi bi-file-earmark-pdf text-danger fs-3 d-block mb-2"></i>
+                            <span class="text-white small fw-bold d-block">PDF Report</span>
+                            <span class="text-secondary" style="font-size: 0.75rem;">Download records</span>
+                        </div>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="glass-card p-4">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h4 class="m-0">Recent Activity</h4>
+                <a href="{% url 'attendance_history' %}" class="btn btn-sm btn-outline-info">View History</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table custom-table">
+                    <thead>
+                        <tr>
+                            <th>Student</th>
+                            <th>ID</th>
+                            <th>Time</th>
+                            <th>Status</th>
+                            <th>Confidence</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for record in recent_attendance %}
+                        <tr>
+                            <td>
+                                <a href="{% url 'student_profile' record.student.pk %}" class="text-white text-decoration-none">
+                                    {{ record.student.name }}
+                                </a>
+                            </td>
+                            <td>{{ record.student.student_id }}</td>
+                            <td>{{ record.time_in|time:"H:i:s" }}</td>
+                            <td>
+                                <span class="badge {% if record.status == 'Present' %}bg-success{% elif record.status == 'Late' %}bg-warning{% else %}bg-danger{% endif %}">
+                                    {{ record.status }}
+                                </span>
+                            </td>
+                            <td>{{ record.confidence_score|floatformat:2 }}%</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="5" class="text-center">No attendance records today yet.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    const ctx = document.getElementById('attendanceChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: {{ dates|safe }},
+            datasets: [{
+                label: 'Present Students',
+                data: {{ attendance_data|safe }},
+                borderColor: '#0ea5e9',
+                backgroundColor: 'rgba(14, 165, 233, 0.1)',
+                borderWidth: 3,
+                fill: true,
+                tension: 0.4,
+                pointBackgroundColor: '#0ea5e9',
+                pointBorderColor: '#fff',
+                pointHoverRadius: 6
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: { color: '#94a3b8' },
+                    grid: { color: 'rgba(255, 255, 255, 0.05)' }
+                },
+                x: {
+                    ticks: { color: '#94a3b8' },
+                    grid: { display: false }
+                }
+            },
+            plugins: {
+                legend: { display: false }
+            }
+        }
+    });
+</script>
+{% endblock %}

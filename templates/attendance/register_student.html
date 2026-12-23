@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+
+{% block title %}Register Student - FaceAuth{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h2 class="section-title">Student Registration</h2>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="glass-card p-4">
+            <h4>Registration Form</h4>
+            <form method="post" enctype="multipart/form-data" id="registrationForm">
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label class="form-label">Full Name</label>
+                    {{ form.name }}
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Student ID</label>
+                    {{ form.student_id }}
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Email</label>
+                    {{ form.email }}
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Face Image</label>
+                    {{ form.face_image }}
+                    <small class="text-muted d-block mt-1">Upload a clear photo or use the camera below.</small>
+                </div>
+                
+                <div class="d-grid gap-2 mt-4">
+                    <button type="submit" class="btn btn-primary btn-lg">Complete Registration</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="glass-card p-4">
+            <h4>Webcam Capture</h4>
+            <div class="camera-wrapper mb-3">
+                <video id="video" width="100%" height="auto" autoplay playsinline></video>
+                <canvas id="canvas" style="display:none;"></canvas>
+            </div>
+            <div class="d-flex gap-2">
+                <button id="startCamera" class="btn btn-outline-info w-100"><i class="bi bi-camera"></i> Start Camera</button>
+                <button id="capture" class="btn btn-info w-100" disabled><i class="bi bi-camera-fill"></i> Capture</button>
+            </div>
+            <div id="preview" class="mt-3 text-center" style="display:none;">
+                <h6>Preview</h6>
+                <img id="capturedImage" class="img-thumbnail rounded" style="max-height: 200px;">
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const video = document.getElementById('video');
+    const canvas = document.getElementById('canvas');
+    const captureButton = document.getElementById('capture');
+    const startButton = document.getElementById('startCamera');
+    const preview = document.getElementById('preview');
+    const capturedImage = document.getElementById('capturedImage');
+    const fileInput = document.querySelector('#face_image_input');
+
+    startButton.onclick = async () => {
+        try {
+            const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+            video.srcObject = stream;
+            captureButton.disabled = false;
+            startButton.classList.add('btn-success');
+            startButton.innerHTML = '<i class="bi bi-camera-fill"></i> Camera Active';
+        } catch (err) {
+            alert("Error accessing webcam: " + err);
+        }
+    };
+
+    captureButton.onclick = () => {
+        const context = canvas.getContext('2d');
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        context.drawImage(video, 0, 0, canvas.width, canvas.height);
+        
+        const dataUrl = canvas.toDataURL('image/jpeg');
+        capturedImage.src = dataUrl;
+        preview.style.display = 'block';
+        
+        // Convert dataUrl to a file object for the form input
+        fetch(dataUrl)
+            .then(res => res.blob())
+            .then(blob => {
+                const file = new File([blob], "webcam_capture.jpg", { type: "image/jpeg" });
+                const container = new DataTransfer();
+                container.items.add(file);
+                fileInput.files = container.files;
+            });
+    };
+</script>
+{% endblock %}

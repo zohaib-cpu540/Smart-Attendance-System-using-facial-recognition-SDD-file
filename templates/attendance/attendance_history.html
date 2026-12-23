@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+
+{% block title %}Attendance History - FaceAuth{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-6">
+        <h2 class="section-title">Attendance History</h2>
+    </div>
+    <div class="col-md-6 text-md-end">
+        <div class="dropdown d-inline-block">
+            <button class="btn btn-outline-info dropdown-toggle" type="button" id="exportDropdown" data-bs-toggle="dropdown">
+                <i class="bi bi-download"></i> Export Report
+            </button>
+            <ul class="dropdown-menu dropdown-menu-dark glass-dropdown mt-2 border-0 shadow-lg" aria-labelledby="exportDropdown">
+                <li><a class="dropdown-item py-2" href="{% url 'export_report' %}?format=csv"><i class="bi bi-filetype-csv text-success me-2"></i> Download CSV</a></li>
+                <li><a class="dropdown-item py-2" href="{% url 'export_report' %}?format=pdf"><i class="bi bi-filetype-pdf text-danger me-2"></i> Download PDF</a></li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <div class="glass-card p-4">
+            <div class="table-responsive">
+                <table class="table custom-table">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Student Name</th>
+                            <th>Student ID</th>
+                            <th>Time In</th>
+                            <th>Status</th>
+                            <th>Confidence</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for record in records %}
+                        <tr>
+                            <td>{{ record.date|date:"Y-m-d" }}</td>
+                            <td>{{ record.student.name }}</td>
+                            <td>{{ record.student.student_id }}</td>
+                            <td>{{ record.time_in|time:"H:i:s" }}</td>
+                            <td>
+                                <span class="badge {% if record.status == 'Present' %}bg-success{% elif record.status == 'Late' %}bg-warning{% else %}bg-danger{% endif %}">
+                                    {{ record.status }}
+                                </span>
+                            </td>
+                            <td>{{ record.confidence_score|floatformat:2 }}%</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="6" class="text-center">No attendance records found.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,7 @@
+venv/
+__pycache__/
+*.pyc
+
+# Private data: student records and face photos
+db.sqlite3
+media/

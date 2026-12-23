@@ -1,0 +1,7 @@
+Django>=5.0
+opencv-python
+face-recognition
+numpy
+Pillow
+reportlab
+dlib-bin

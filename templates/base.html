@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Face Recognition Attendance{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body class="dark-theme">
+    <div class="wrapper">
+        <!-- Sidebar -->
+        <nav id="sidebar">
+            <div class="sidebar-header">
+                <h3><i class="bi bi-shield-lock-fill"></i> FaceAuth</h3>
+            </div>
+
+            <ul class="list-unstyled components">
+                <li class="{% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
+                    <a href="{% url 'dashboard' %}"><i class="bi bi-speedometer2"></i> Dashboard</a>
+                </li>
+                <li class="{% if request.resolver_match.url_name == 'student_list' or request.resolver_match.url_name == 'student_profile' %}active{% endif %}">
+                    <a href="{% url 'student_list' %}"><i class="bi bi-people"></i> Students</a>
+                </li>
+                <li class="{% if request.resolver_match.url_name == 'register_student' %}active{% endif %}">
+                    <a href="{% url 'register_student' %}"><i class="bi bi-person-plus"></i> Register Student</a>
+                </li>
+                <li class="{% if request.resolver_match.url_name == 'mark_attendance' %}active{% endif %}">
+                    <a href="{% url 'mark_attendance' %}"><i class="bi bi-camera-video"></i> Mark Attendance</a>
+                </li>
+                <li class="{% if request.resolver_match.url_name == 'calendar' %}active{% endif %}">
+                    <a href="{% url 'calendar' %}"><i class="bi bi-calendar3"></i> Calendar</a>
+                </li>
+                <li class="{% if request.resolver_match.url_name == 'attendance_history' %}active{% endif %}">
+                    <a href="{% url 'attendance_history' %}"><i class="bi bi-clock-history"></i> History</a>
+                </li>
+            </ul>
+
+            <div class="sidebar-footer">
+                {% if user.is_authenticated %}
+                <div class="user-info">
+                    <span class="user-name">{{ user.username }}</span>
+                    <form action="{% url 'logout' %}" method="post" style="display: inline;">
+                        {% csrf_token %}
+                        <button type="submit" class="logout-btn"><i class="bi bi-box-arrow-right"></i></button>
+                    </form>
+                </div>
+                {% endif %}
+            </div>
+        </nav>
+
+        <!-- Page Content -->
+        <div id="content">
+            <nav class="navbar navbar-expand-lg">
+                <div class="container-fluid">
+                    <button type="button" id="sidebarCollapse" class="btn btn-info">
+                        <i class="bi bi-list"></i>
+                    </button>
+                    <div class="ms-auto">
+                        <span class="current-date">{{ now|date:"l, F j, Y" }}</span>
+                    </div>
+                </div>
+            </nav>
+
+            <div class="container-fluid main-container">
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="alert alert-{{ message.tags }} alert-dismissible fade show">
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+
+                {% block content %}{% endblock %}
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.getElementById('sidebarCollapse').addEventListener('click', function() {
+            document.getElementById('sidebar').classList.toggle('active');
+        });
+    </script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

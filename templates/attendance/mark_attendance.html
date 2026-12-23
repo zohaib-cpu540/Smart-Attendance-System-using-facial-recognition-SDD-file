@@ -1,0 +1,184 @@
+{% extends 'base.html' %}
+
+{% block title %}Mark Attendance - FaceAuth{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h2 class="section-title">Live Attendance Tracking</h2>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="glass-card p-4 text-center">
+            <div class="camera-wrapper position-relative">
+                <video id="video" width="100%" height="auto" autoplay playsinline class="rounded"></video>
+                <div id="scanner-overlay" class="scanner-line"></div>
+                <div id="status-badge" class="status-badge bg-secondary">System Offline</div>
+            </div>
+            
+            <div class="mt-4">
+                <button id="startSession" class="btn btn-primary btn-lg px-5">
+                    <i class="bi bi-play-fill"></i> Start Attendance Session
+                </button>
+                <button id="stopSession" class="btn btn-danger btn-lg px-5" style="display:none;">
+                    <i class="bi bi-stop-fill"></i> Stop Session
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="glass-card p-4 h-100">
+            <h4>Activity Log</h4>
+            <div id="activity-log" class="mt-3 overflow-auto" style="max-height: 500px;">
+                <div class="text-muted small">No activity yet...</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Identification Success Modal -->
+<div class="modal fade" id="successModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content glass-modal">
+            <div class="modal-body text-center p-5">
+                <div class="success-icon mb-4"><i class="bi bi-check-circle-fill text-success" style="font-size: 4rem;"></i></div>
+                <h3 id="modal-student-name">Student Name</h3>
+                <p class="text-muted">Attendance marked successfully!</p>
+                <div class="confidence-pill mt-3">
+                    <span id="modal-confidence">99.5%</span> Confidence
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const video = document.getElementById('video');
+    const startButton = document.getElementById('startSession');
+    const stopButton = document.getElementById('stopSession');
+    const statusBadge = document.getElementById('status-badge');
+    const activityLog = document.getElementById('activity-log');
+    const scannerOverlay = document.getElementById('scanner-overlay');
+    
+    let isSessionActive = false;
+    let stream = null;
+    let processingInterval = null;
+
+    startButton.onclick = async () => {
+        try {
+            stream = await navigator.mediaDevices.getUserMedia({ video: true });
+            video.srcObject = stream;
+            
+            isSessionActive = true;
+            startButton.style.display = 'none';
+            stopButton.style.display = 'inline-block';
+            statusBadge.className = 'status-badge bg-success';
+            statusBadge.innerText = 'Scanning...';
+            scannerOverlay.style.display = 'block';
+            
+            // Start sending frames every 2 seconds
+            processingInterval = setInterval(processFrame, 2000);
+            addLog("System started. Scanning for faces...", "info");
+            
+        } catch (err) {
+            alert("Error: " + err);
+        }
+    };
+
+    stopButton.onclick = () => {
+        if (stream) {
+            stream.getTracks().forEach(track => track.stop());
+        }
+        clearInterval(processingInterval);
+        
+        isSessionActive = false;
+        startButton.style.display = 'inline-block';
+        stopButton.style.display = 'none';
+        statusBadge.className = 'status-badge bg-secondary';
+        statusBadge.innerText = 'System Offline';
+        scannerOverlay.style.display = 'none';
+        addLog("System stopped.", "warning");
+    };
+
+    async function processFrame() {
+        if (!isSessionActive) return;
+
+        const canvas = document.createElement('canvas');
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+        
+        const imageData = canvas.toDataURL('image/jpeg', 0.8);
+        
+        try {
+            const response = await fetch('{% url "process_frame_api" %}', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': '{{ csrf_token }}'
+                },
+                body: JSON.stringify({ image: imageData })
+            });
+            
+            const result = await response.json();
+            handleResult(result);
+            
+        } catch (err) {
+            console.error("API Error:", err);
+        }
+    }
+
+    function handleResult(result) {
+        if (result.status === 'multi_result') {
+            result.results.forEach(res => {
+                processSingleResult(res);
+            });
+        } else if (result.status === 'no_face') {
+            // Silently wait for next frame
+        } else {
+            processSingleResult(result);
+        }
+    }
+
+    function processSingleResult(result) {
+        if (result.status === 'success') {
+            addLog(`Identified: ${result.student_name} (${result.confidence})`, "success");
+            showSuccessModal(result.student_name, result.confidence);
+        } else if (result.status === 'already_marked') {
+            addLog(`${result.student_name}: Attendance already recorded today.`, "info");
+        } else if (result.status === 'warning') {
+            addLog(`WARNING: ${result.student_name} is deactivated. Attendance blocked.`, "warning");
+        } else if (result.status === 'unknown') {
+            addLog("Unknown face detected.", "danger");
+        }
+    }
+
+    function addLog(message, type) {
+        const time = new Date().toLocaleTimeString();
+        const logEntry = document.createElement('div');
+        logEntry.className = `log-entry border-start border-4 border-${type} p-2 mb-2 bg-dark bg-opacity-25 rounded`;
+        logEntry.innerHTML = `<small class="text-muted d-block">${time}</small> ${message}`;
+        
+        const placeholder = activityLog.querySelector('.text-muted.small');
+        if (placeholder) {
+            activityLog.innerHTML = '';
+        }
+        
+        activityLog.prepend(logEntry);
+    }
+
+    function showSuccessModal(name, confidence) {
+        document.getElementById('modal-student-name').innerText = name;
+        document.getElementById('modal-confidence').innerText = confidence;
+        const modal = new bootstrap.Modal(document.getElementById('successModal'));
+        modal.show();
+        setTimeout(() => modal.hide(), 2000);
+    }
+</script>
+{% endblock %}

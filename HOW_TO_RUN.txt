@@ -1,0 +1,87 @@
+FACEAUTH - FACE RECOGNITION ATTENDANCE (TKINTER)
+Chalane ka tareeqa
+================================================================
+
+ZAROORAT
+--------
+- Windows 10 ya 11 (64-bit)
+- Python 3.13 (64-bit)  <- behtar yahi hai
+  Pehle se 3.10, 3.11, 3.12 ya 3.14 hai to woh bhi chalega.
+  3.9 ya us se purana NAHI chalega.
+- Webcam
+- Internet (sirf pehli baar, libraries install karne ke liye)
+- C++ / Visual Studio ki zaroorat NAHI hai
+
+
+PEHLI BAAR
+----------
+1. Python install karein: https://www.python.org/downloads/
+   Installer mein "Add Python to PATH" par tick zaroor lagayein.
+
+2. Zip par right-click > "Extract All" karein.
+   Zip ke andar se seedha na chalayein.
+
+3. "create_account.bat" par double-click karein.
+   - Pehle libraries install hongi. Kuch minute lagenge, window band na karein.
+   - Phir Username, Email aur Password maangega.
+     Email khali chhor sakte hain (bas Enter dabayein).
+     Password likhte waqt nazar nahi aata, yeh normal hai.
+     Agar kahe ke password kamzor hai to "y" likh kar Enter dabayein,
+     ya mazboot password rakhein.
+
+4. "run_app.bat" par double-click karein aur usi account se login karein.
+
+Agar Windows "Windows protected your PC" dikhaye to
+"More info" > "Run anyway" par click karein.
+
+
+ROZ CHALANE KE LIYE
+-------------------
+Sirf "run_app.bat" par double-click karein. Internet ki zaroorat nahi.
+
+
+APP USE KARNA
+-------------
+Student add karna:
+  Register Student > naam, ID, email likhein > Start Camera > Capture
+  > Complete Registration
+  (Camera ki jagah "Choose Photo..." se photo bhi de sakte hain.)
+
+Attendance lagana:
+  Mark Attendance > Start Attendance Session
+  Chehra camera ke qareeb aur roshni mein rakhein.
+  Har student ki attendance din mein ek baar lagti hai.
+
+Report nikalna:
+  History > Export CSV ya Export PDF
+
+Demo students:
+  App mein 3 demo students pehle se hain.
+  Students > student par click > Delete se unhe hata dein.
+
+
+MASLA AAYE TO
+-------------
+"Python was not found..."
+  Python 3.13 (64-bit) install karein, "Add Python to PATH" par tick
+  lagayein, phir file dobara chalayein.
+
+Camera nahi khulta
+  - Zoom, Teams, browser waghera band karein jo camera use kar rahe hon.
+  - Camera ka number 0 se 1 karke dekhein.
+  - Windows Settings > Privacy & security > Camera mein
+    "Let desktop apps access your camera" On karein.
+
+"No face detected"
+  Camera ke qareeb aayein aur roshni behtar karein.
+
+Install beech mein ruk gaya
+  Internet check karein aur wahi file dobara chalayein.
+  Phir bhi na chale to "venv" folder delete karke dobara chalayein.
+
+
+BACKUP
+------
+Sara data in do cheezon mein hai, inki copy rakhein:
+  db.sqlite3   (accounts, students, attendance)
+  media        (students ki photos)

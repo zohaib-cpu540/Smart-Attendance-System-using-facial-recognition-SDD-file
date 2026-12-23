@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+
+{% block title %}Login - FaceAuth{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center align-items-center" style="min-height: 70vh;">
+    <div class="col-md-4">
+        <div class="glass-card p-4">
+            <h2 class="text-center mb-4">Login</h2>
+            <form method="post">
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label for="username" class="form-label">Username</label>
+                    <input type="text" name="username" class="form-control" id="username" required autofocus>
+                </div>
+                <div class="mb-3">
+                    <label for="password" class="form-label">Password</label>
+                    <input type="password" name="password" class="form-control" id="password" required>
+                </div>
+                <div class="d-grid gap-2">
+                    <button type="submit" class="btn btn-primary btn-lg mt-3">Sign In</button>
+                </div>
+            </form>
+            {% if form.errors %}
+                <div class="alert alert-danger mt-3">
+                    Invalid username or password.
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    #sidebar { display: none; }
+    #content { width: 100%; padding: 0; }
+    .navbar { display: none; }
+    .main-container { padding-top: 0; }
+</style>
+{% endblock %}

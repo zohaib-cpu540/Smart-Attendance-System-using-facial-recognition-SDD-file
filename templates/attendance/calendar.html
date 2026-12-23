@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+
+{% block title %}Attendance Calendar - FaceAuth{% endblock %}
+
+{% block extra_css %}
+<link href='https://cdn.jsdelivr.net/npm/fullcalendar@6.1.9/index.global.min.css' rel='stylesheet' />
+<style>
+    .fc {
+        background: rgba(15, 23, 42, 0.4);
+        padding: 20px;
+        border-radius: 20px;
+        color: white;
+    }
+    .fc-theme-standard td, .fc-theme-standard th {
+        border-color: rgba(255, 255, 255, 0.1);
+    }
+    .fc-daygrid-day-number, .fc-col-header-cell-cushion {
+        color: white;
+        text-decoration: none;
+    }
+    .fc-event {
+        cursor: pointer;
+        padding: 2px 5px;
+        font-size: 0.85em;
+        border: none !important;
+    }
+    .fc-toolbar-title {
+        background: linear-gradient(to right, #fff, #94a3b8);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        font-weight: 800;
+    }
+    .fc-button-primary {
+        background: rgba(14, 165, 233, 0.2) !important;
+        border: 1px solid rgba(14, 165, 233, 0.3) !important;
+        color: white !important;
+    }
+    .fc-button-primary:hover {
+        background: rgba(14, 165, 233, 0.4) !important;
+    }
+    .fc-button-active {
+        background: var(--accent-blue) !important;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h2 class="section-title">Attendance Calendar</h2>
+        <p class="text-secondary">Track attendance visually across the month.</p>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <div class="glass-card p-4">
+            <div id='calendar'></div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src='https://cdn.jsdelivr.net/npm/fullcalendar@6.1.9/index.global.min.js'></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        var calendarEl = document.getElementById('calendar');
+        var calendar = new FullCalendar.Calendar(calendarEl, {
+            initialView: 'dayGridMonth',
+            headerToolbar: {
+                left: 'prev,next today',
+                center: 'title',
+                right: 'dayGridMonth,timeGridWeek'
+            },
+            events: '{% url "calendar_events_api" %}',
+            eventClick: function(info) {
+                if (info.event.url) {
+                    window.location.href = info.event.url;
+                    info.jsEvent.preventDefault();
+                }
+            }
+        });
+        calendar.render();
+    });
+</script>
+{% endblock %}
